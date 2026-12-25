@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Clock, MapPin, ShoppingCart, Star, X } from 'lucide-react';
 import api, { formatCurrency } from '../services/api';
 import { useCart } from '../context/CartContext';
+import { getFallbackImage, handleImageError } from '../utils/fallbackData';
 import FoodCard from '../components/FoodCard';
 import ReviewsSection from '../components/ReviewsSection';
 import SearchBar from '../components/SearchBar';
@@ -88,8 +89,9 @@ export default function FoodMenu() {
           >
             <div style={{ minHeight: 220, maxHeight: 280 }}>
               <img
-                src={restaurant.display_image}
+                src={restaurant.display_image || getFallbackImage('restaurant')}
                 alt={restaurant.name}
+                onError={handleImageError('restaurant')}
                 style={{ width: '100%', height: '100%', objectFit: 'cover' }}
               />
             </div>
@@ -208,7 +210,12 @@ export default function FoodMenu() {
               <X size={18} />
             </button>
             <div style={{ aspectRatio: '16 / 10', backgroundColor: 'var(--bg-grey)' }}>
-              <img src={activeFood.display_image} alt={activeFood.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+              <img
+                src={activeFood.display_image || getFallbackImage('food')}
+                alt={activeFood.name}
+                onError={handleImageError('food')}
+                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+              />
             </div>
             <div style={{ padding: 22 }}>
               <div style={{ display: 'flex', gap: 8, marginBottom: 8 }}>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import api from '../services/api';
+import { FALLBACK_CATEGORIES, FALLBACK_PRODUCTS } from '../utils/fallbackData';
 import ProductCard from '../components/ProductCard';
 import SearchBar from '../components/SearchBar';
 import CategoryFilter from '../components/CategoryFilter';
@@ -19,7 +20,10 @@ export default function Products() {
   const [sort, setSort] = useState('newest');
 
   useEffect(() => {
-    api.get('/product-categories/').then((res) => setCategories(res.data)).catch(() => {});
+    api
+      .get('/product-categories/')
+      .then((res) => setCategories(res.data))
+      .catch(() => setCategories(FALLBACK_CATEGORIES));
   }, []);
 
   useEffect(() => {
@@ -37,7 +41,18 @@ export default function Products() {
       .then((res) => {
         if (active) setProducts(res.data);
       })
-      .catch(() => {})
+      .catch(() => {
+        if (!active) return;
+        let fallback = [...FALLBACK_PRODUCTS];
+        if (search.trim()) {
+          const q = search.trim().toLowerCase();
+          fallback = fallback.filter((p) => p.name.toLowerCase().includes(q) || p.category_name.toLowerCase().includes(q));
+        }
+        if (selectedCategory) {
+          fallback = fallback.filter((p) => String(p.category) === String(selectedCategory));
+        }
+        setProducts(fallback);
+      })
       .finally(() => {
         if (active) setLoading(false);
       });

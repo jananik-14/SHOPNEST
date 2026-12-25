@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import api from '../services/api';
+import { FALLBACK_RESTAURANTS } from '../utils/fallbackData';
 import RestaurantCard from '../components/RestaurantCard';
 import SearchBar from '../components/SearchBar';
 import LoadingSpinner from '../components/LoadingSpinner';
@@ -24,7 +25,26 @@ export default function Restaurants() {
       .then((res) => {
         if (active) setRestaurants(res.data);
       })
-      .catch(() => {})
+      .catch(() => {
+        if (!active) return;
+        let fallback = [...FALLBACK_RESTAURANTS];
+        if (search.trim()) {
+          const q = search.trim().toLowerCase();
+          fallback = fallback.filter(
+            (r) =>
+              r.name.toLowerCase().includes(q) ||
+              r.cuisine_type.toLowerCase().includes(q) ||
+              r.location.toLowerCase().includes(q)
+          );
+        }
+        if (cuisine) {
+          fallback = fallback.filter((r) => r.cuisine_type.toLowerCase().includes(cuisine.toLowerCase()));
+        }
+        if (minRating) {
+          fallback = fallback.filter((r) => Number(r.rating) >= Number(minRating));
+        }
+        setRestaurants(fallback);
+      })
       .finally(() => {
         if (active) setLoading(false);
       });

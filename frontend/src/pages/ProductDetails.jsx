@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Heart, Minus, Plus, ShoppingCart, Star, Truck } from 'lucide-react';
 import api, { formatCurrency } from '../services/api';
 import { useCart } from '../context/CartContext';
+import { getFallbackImage, handleImageError } from '../utils/fallbackData';
 import ReviewsSection from '../components/ReviewsSection';
 import LoadingSpinner from '../components/LoadingSpinner';
 
@@ -64,8 +65,9 @@ export default function ProductDetails() {
         >
           <div style={{ borderRadius: 12, overflow: 'hidden', backgroundColor: 'var(--bg-grey)', aspectRatio: '4 / 3' }}>
             <img
-              src={product.display_image || 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=80'}
+              src={product.display_image || getFallbackImage('product')}
               alt={product.name}
+              onError={handleImageError('product')}
               style={{ width: '100%', height: '100%', objectFit: 'cover' }}
             />
           </div>

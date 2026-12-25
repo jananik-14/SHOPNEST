@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Clock, MapPin, Star, UtensilsCrossed } from 'lucide-react';
+import { getFallbackImage, handleImageError } from '../utils/fallbackData';
 
 export default function RestaurantCard({ restaurant }) {
   return (
@@ -7,8 +8,9 @@ export default function RestaurantCard({ restaurant }) {
       <div className="card-media" style={{ position: 'relative', aspectRatio: '16 / 10' }}>
         <Link to={`/restaurants/${restaurant.id}/menu`} style={{ display: 'block', width: '100%', height: '100%' }}>
           <img
-            src={restaurant.display_image || 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=900&q=80'}
+            src={restaurant.display_image || getFallbackImage('restaurant')}
             alt={restaurant.name}
+            onError={handleImageError('restaurant')}
             style={{ width: '100%', height: '100%', objectFit: 'cover' }}
             loading="lazy"
           />

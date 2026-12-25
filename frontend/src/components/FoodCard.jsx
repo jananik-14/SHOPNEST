@@ -1,6 +1,7 @@
 import { ShoppingCart } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { formatCurrency } from '../services/api';
+import { getFallbackImage, handleImageError } from '../utils/fallbackData';
 
 export default function FoodCard({ food, onViewDetails }) {
   const { addToCart } = useCart();
@@ -17,8 +18,9 @@ export default function FoodCard({ food, onViewDetails }) {
         }}
       >
         <img
-          src={food.display_image || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80'}
+          src={food.display_image || getFallbackImage('food')}
           alt={food.name}
+          onError={handleImageError('food')}
           style={{ width: '100%', height: '100%', objectFit: 'cover' }}
           loading="lazy"
         />

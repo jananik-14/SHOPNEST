@@ -12,6 +12,13 @@ import {
 } from 'lucide-react';
 import api from '../services/api';
 import lifestyleShoppingImg from '../assets/lifestyle-shopping.jpg';
+import {
+  FALLBACK_CATEGORIES,
+  FALLBACK_PRODUCTS,
+  FALLBACK_RESTAURANTS,
+  getFallbackImage,
+  handleImageError,
+} from '../utils/fallbackData';
 import ProductCard from '../components/ProductCard';
 import RestaurantCard from '../components/RestaurantCard';
 import LoadingSpinner from '../components/LoadingSpinner';
@@ -25,21 +32,30 @@ export default function Home() {
   useEffect(() => {
     let active = true;
     const loadHomeData = async () => {
-      try {
-        const [catRes, prodRes, restRes] = await Promise.all([
-          api.get('/product-categories/'),
-          api.get('/products/?featured=true'),
-          api.get('/restaurants/?popular=true'),
-        ]);
-        if (!active) return;
-        setCategories(catRes.data.slice(0, 6));
-        setFeaturedProducts(prodRes.data.slice(0, 8));
-        setPopularRestaurants(restRes.data.slice(0, 6));
-      } catch {
-        // handled gracefully
-      } finally {
-        if (active) setLoading(false);
-      }
+      const [catRes, prodRes, restRes] = await Promise.allSettled([
+        api.get('/product-categories/'),
+        api.get('/products/?featured=true'),
+        api.get('/restaurants/?popular=true'),
+      ]);
+      if (!active) return;
+
+      const cats =
+        catRes.status === 'fulfilled' && Array.isArray(catRes.value.data) && catRes.value.data.length > 0
+          ? catRes.value.data
+          : FALLBACK_CATEGORIES;
+      const prods =
+        prodRes.status === 'fulfilled' && Array.isArray(prodRes.value.data) && prodRes.value.data.length > 0
+          ? prodRes.value.data
+          : FALLBACK_PRODUCTS;
+      const rests =
+        restRes.status === 'fulfilled' && Array.isArray(restRes.value.data) && restRes.value.data.length > 0
+          ? restRes.value.data
+          : FALLBACK_RESTAURANTS;
+
+      setCategories(cats.slice(0, 6));
+      setFeaturedProducts(prods.slice(0, 8));
+      setPopularRestaurants(rests.slice(0, 6));
+      setLoading(false);
     };
     loadHomeData();
     return () => {
@@ -146,6 +162,7 @@ export default function Home() {
                 <img
                   src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=800&q=80"
                   alt="Delicious restaurant dishes"
+                  onError={handleImageError('food')}
                   style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                 />
               </div>
@@ -226,8 +243,9 @@ export default function Home() {
                     }}
                   >
                     <img
-                      src={cat.display_image || 'https://images.unsplash.com/photo-1498049794561-7780e7231661?auto=format&fit=crop&w=600&q=80'}
+                      src={cat.display_image || getFallbackImage('category')}
                       alt={cat.name}
+                      onError={handleImageError('category')}
                       style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                       loading="lazy"
                     />

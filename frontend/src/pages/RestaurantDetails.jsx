@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Clock, MapPin, Star, UtensilsCrossed } from 'lucide-react';
 import api from '../services/api';
+import { getFallbackImage, handleImageError } from '../utils/fallbackData';
 import ReviewsSection from '../components/ReviewsSection';
 import LoadingSpinner from '../components/LoadingSpinner';
 
@@ -59,8 +60,9 @@ export default function RestaurantDetails() {
         >
           <div style={{ borderRadius: 12, overflow: 'hidden', aspectRatio: '16 / 10' }}>
             <img
-              src={restaurant.display_image}
+              src={restaurant.display_image || getFallbackImage('restaurant')}
               alt={restaurant.name}
+              onError={handleImageError('restaurant')}
               style={{ width: '100%', height: '100%', objectFit: 'cover' }}
             />
           </div>

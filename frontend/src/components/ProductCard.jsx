@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { Eye, Heart, ShoppingCart, Star } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { formatCurrency } from '../services/api';
+import { getFallbackImage, handleImageError } from '../utils/fallbackData';
 
 export default function ProductCard({ product }) {
   const { addToCart, isInWishlist, toggleWishlist } = useCart();
@@ -13,8 +14,9 @@ export default function ProductCard({ product }) {
       <div className="card-media" style={{ position: 'relative', aspectRatio: '4 / 3' }}>
         <Link to={`/products/${product.id}`} style={{ display: 'block', width: '100%', height: '100%' }}>
           <img
-            src={product.display_image || 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80'}
+            src={product.display_image || getFallbackImage('product')}
             alt={product.name}
+            onError={handleImageError('product')}
             style={{ width: '100%', height: '100%', objectFit: 'cover' }}
             loading="lazy"
           />
