@@ -5,6 +5,21 @@ from django.db import migrations, models
 import django.db.models.deletion
 
 
+def add_contact_number_if_missing(apps, schema_editor):
+    """Safely add contact_number only if not already present (handles partial TiDB DDL)."""
+    table_name = 'restaurants'
+    with schema_editor.connection.cursor() as cursor:
+        existing_cols = {
+            col.name
+            for col in schema_editor.connection.introspection.get_table_description(cursor, table_name)
+        }
+    if 'contact_number' not in existing_cols:
+        Restaurant = apps.get_model('restaurants', 'Restaurant')
+        field = models.CharField(blank=True, default='', max_length=20)
+        field.set_attributes_from_name('contact_number')
+        schema_editor.add_field(Restaurant, field)
+
+
 class Migration(migrations.Migration):
 
     dependencies = [
@@ -13,14 +28,40 @@ class Migration(migrations.Migration):
     ]
 
     operations = [
-        migrations.AddField(
-            model_name='restaurant',
-            name='contact_number',
-            field=models.CharField(blank=True, default='', max_length=20),
+        migrations.SeparateDatabaseAndState(
+            database_operations=[
+                migrations.RunPython(add_contact_number_if_missing, migrations.RunPython.noop),
+            ],
+            state_operations=[
+                migrations.AddField(
+                    model_name='restaurant',
+                    name='contact_number',
+                    field=models.CharField(blank=True, default='', max_length=20),
+                ),
+            ],
         ),
         migrations.AddField(
             model_name='restaurant',
             name='owner',
-            field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='restaurants', to=settings.AUTH_USER_MODEL),
+            field=models.ForeignKey(
+                blank=True,
+                db_constraint=False,
+                null=True,
+                on_delete=django.db.models.deletion.SET_NULL,
+                related_name='restaurants',
+                to=settings.AUTH_USER_MODEL,
+            ),
+        ),
+        migrations.AlterField(
+            model_name='restaurant',
+            name='owner',
+            field=models.ForeignKey(
+                blank=True,
+                db_constraint=True,
+                null=True,
+                on_delete=django.db.models.deletion.SET_NULL,
+                related_name='restaurants',
+                to=settings.AUTH_USER_MODEL,
+            ),
         ),
     ]

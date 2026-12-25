@@ -17,16 +17,65 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name='orderitem',
             name='item_status',
-            field=models.CharField(choices=[('Pending', 'Pending'), ('Confirmed', 'Confirmed'), ('Processing', 'Processing'), ('Out for Delivery', 'Out for Delivery'), ('Delivered', 'Delivered'), ('Cancelled', 'Cancelled')], default='Pending', max_length=30),
+            field=models.CharField(
+                choices=[
+                    ('Pending', 'Pending'),
+                    ('Confirmed', 'Confirmed'),
+                    ('Processing', 'Processing'),
+                    ('Out for Delivery', 'Out for Delivery'),
+                    ('Delivered', 'Delivered'),
+                    ('Cancelled', 'Cancelled'),
+                ],
+                default='Pending',
+                max_length=30,
+            ),
         ),
         migrations.AddField(
             model_name='orderitem',
             name='restaurant',
-            field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='order_items', to='restaurants.restaurant'),
+            field=models.ForeignKey(
+                blank=True,
+                db_constraint=False,
+                null=True,
+                on_delete=django.db.models.deletion.SET_NULL,
+                related_name='order_items',
+                to='restaurants.restaurant',
+            ),
         ),
         migrations.AddField(
             model_name='orderitem',
             name='seller',
-            field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='sold_order_items', to=settings.AUTH_USER_MODEL),
+            field=models.ForeignKey(
+                blank=True,
+                db_constraint=False,
+                null=True,
+                on_delete=django.db.models.deletion.SET_NULL,
+                related_name='sold_order_items',
+                to=settings.AUTH_USER_MODEL,
+            ),
+        ),
+        migrations.AlterField(
+            model_name='orderitem',
+            name='restaurant',
+            field=models.ForeignKey(
+                blank=True,
+                db_constraint=True,
+                null=True,
+                on_delete=django.db.models.deletion.SET_NULL,
+                related_name='order_items',
+                to='restaurants.restaurant',
+            ),
+        ),
+        migrations.AlterField(
+            model_name='orderitem',
+            name='seller',
+            field=models.ForeignKey(
+                blank=True,
+                db_constraint=True,
+                null=True,
+                on_delete=django.db.models.deletion.SET_NULL,
+                related_name='sold_order_items',
+                to=settings.AUTH_USER_MODEL,
+            ),
         ),
     ]

@@ -16,6 +16,25 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name='product',
             name='seller',
-            field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='products', to=settings.AUTH_USER_MODEL),
+            field=models.ForeignKey(
+                blank=True,
+                db_constraint=False,
+                null=True,
+                on_delete=django.db.models.deletion.SET_NULL,
+                related_name='products',
+                to=settings.AUTH_USER_MODEL,
+            ),
+        ),
+        migrations.AlterField(
+            model_name='product',
+            name='seller',
+            field=models.ForeignKey(
+                blank=True,
+                db_constraint=True,
+                null=True,
+                on_delete=django.db.models.deletion.SET_NULL,
+                related_name='products',
+                to=settings.AUTH_USER_MODEL,
+            ),
         ),
     ]
